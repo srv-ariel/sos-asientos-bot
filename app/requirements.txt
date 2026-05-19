@@ -1,0 +1,11 @@
+pandas
+webbot
+numpy
+fastapi
+jinja2
+uvicorn[standard]
+python-multipart
+openpyxl
+xlrd
+lxml
+beautifulsoup4

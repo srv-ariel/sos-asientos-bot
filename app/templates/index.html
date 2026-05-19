@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Asientos Bot - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="/static/img/favicon-robot.png">
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="welcome-section">
+            <h1><i class="fas fa-robot me-2"></i>SOS Asientos Bot</h1>
+            <p class="text-muted">Automatiza la carga de tus asientos contables de forma fácil y segura.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Paso 1: Subir Archivo -->
+            <div class="col-md-6">
+                <div class="card card-pastel card-pastel-blue p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fas fa-file-excel me-2"></i>1. Cargar Archivo</h5>
+                        <a href="/template" class="template-link small"><i class="fas fa-download me-1"></i>Plantilla</a>
+                    </div>
+                    <span>Selecciona el archivo Excel con los asientos</span>
+                    <input type="file" class="form-control mb-3 mt-2" id="excelFile" accept=".xlsx, .xls">
+                </div>
+            </div>
+
+            <!-- Paso 2: Subir Cuentas Contables -->
+            <div class="col-md-6">
+                <div class="card card-pastel card-pastel-orange p-4 h-100" style="background-color: #fff3e0; border-color: #ffe0b2;">
+                    <h5 class="mb-3"><i class="fas fa-file-excel me-2"></i>2. Cuentas Contables</h5>
+                    <span>Selecciona el archivo de cuentas contables (.xls)</span>
+                    <input type="file" class="form-control mb-3 mt-2" id="cuentasFile" accept=".xlsx, .xls">
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div id="validatingIndicator" class="text-center" style="display: none;">
+                    <span class="spinner-border spinner-border-sm me-2"></span>Validando...
+                </div>
+                <div id="validationResult" style="display: none;">
+                    <!-- Resultados de validación aquí -->
+                </div>
+            </div>
+
+            <!-- Paso 3: Control del Bot -->
+            <div class="col-md-6">
+                <div class="card card-pastel card-pastel-green p-4 h-100">
+                    <h5 class="mb-3"><i class="fas fa-browser me-2"></i>3. Preparar Navegador</h5>
+                    <p class="small text-muted">Abre el navegador y logueate manualmente en SOS Contador.</p>
+                    <button class="btn btn-pastel btn-pastel-success w-100 mb-2" id="btnOpenBrowser" disabled>
+                        <i class="fas fa-external-link-alt me-2"></i>Abrir Navegador
+                    </button>
+                    <div id="browserStatus" class="small text-center mt-2"></div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-pastel card-pastel-red p-4 h-100">
+                    <h5 class="mb-3"><i class="fas fa-play me-2"></i>4. Iniciar Carga</h5>
+                    <p class="small text-muted">Una vez logueado, inicia la carga automática de los asientos.</p>
+                    <button class="btn btn-pastel btn-pastel-primary w-100" id="btnStartBot" disabled>
+                        <i class="fas fa-rocket me-2"></i>Comenzar Carga
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progreso y Logs -->
+            <div class="col-md-12" id="progressSection" style="display: none;">
+                <div class="card card-pastel p-4" style="background-color: #f1f8e9;">
+                    <h5 class="mb-3">Progreso de la Carga</h5>
+                    <div class="progress">
+                        <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                            role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div id="progressText" class="text-center mt-2 fw-bold">0% (0 / 0 asientos)</div>
+
+                    <h6 class="mt-4 mb-2">Logs de Ejecución:</h6>
+                    <div id="logContainer" class="log-container">
+                        <!-- Logs aparecerán aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isBrowserOpen = false;
+        let fileValidated = false;
+
+        const excelFileInput = document.getElementById('excelFile');
+        const cuentasFileInput = document.getElementById('cuentasFile');
+
+        const handleFileSelection = async () => {
+            if (excelFileInput.files.length > 0 && cuentasFileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', excelFileInput.files[0]);
+                formData.append('cuentas_file', cuentasFileInput.files[0]);
+
+                const validatingIndicator = document.getElementById('validatingIndicator');
+                const resDiv = document.getElementById('validationResult');
+
+                validatingIndicator.style.display = 'block';
+                resDiv.style.display = 'none';
+
+                try {
+                    const response = await fetch('/upload', { method: 'POST', body: formData });
+                    const result = await response.json();
+
+                    validatingIndicator.style.display = 'none';
+                    resDiv.style.display = 'block';
+
+                    if (result.success) {
+                        resDiv.innerHTML = `<div class="alert alert-success"><i class="fas fa-check me-2"></i>Archivos válidos. ${result.count} asientos encontrados.</div>`;
+                        fileValidated = true;
+                        document.getElementById('btnOpenBrowser').disabled = false;
+                    } else {
+                        let errorHtml = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Errores encontrados:<ul>`;
+                        result.errors.forEach(err => {
+                            errorHtml += `<li><strong>Asiento ${err.id} (${err.desc}):</strong> ${err.messages.join(', ')}</li>`;
+                        });
+                        errorHtml += `</ul></div>`;
+                        resDiv.innerHTML = errorHtml;
+                        fileValidated = false;
+                        document.getElementById('btnOpenBrowser').disabled = true;
+                        document.getElementById('btnStartBot').disabled = true;
+                    }
+                } catch (error) {
+                    validatingIndicator.style.display = 'none';
+                    resDiv.style.display = 'block';
+                    resDiv.innerHTML = `<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error de conexión al validar los archivos.</div>`;
+                }
+            }
+        };
+
+        excelFileInput.addEventListener('change', handleFileSelection);
+        cuentasFileInput.addEventListener('change', handleFileSelection);
+
+        document.getElementById('btnOpenBrowser').onclick = async () => {
+            const btn = document.getElementById('btnOpenBrowser');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Abriendo...';
+
+            const response = await fetch('/open-browser', { method: 'POST' });
+            const result = await response.json();
+
+            if (result.success) {
+                btn.innerHTML = '<i class="fas fa-external-link-alt me-2"></i>Navegador Abierto';
+                document.getElementById('btnStartBot').disabled = false;
+                isBrowserOpen = true;
+            } else {
+                btn.innerHTML = '<i class="fas fa-external-link-alt me-2"></i>Reintentar Abrir';
+                btn.disabled = false;
+                alert('Error al abrir el navegador');
+            }
+        };
+
+        document.getElementById('btnStartBot').onclick = async () => {
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('btnStartBot').disabled = true;
+
+            const response = await fetch('/start-bot', { method: 'POST' });
+            const result = await response.json();
+
+            if (result.success) {
+                pollProgress();
+            } else {
+                alert('Error al iniciar el bot');
+                document.getElementById('btnStartBot').disabled = false;
+            }
+        };
+
+        async function pollProgress() {
+            const interval = setInterval(async () => {
+                const response = await fetch('/progress');
+                const data = await response.json();
+
+                const percent = data.total > 0 ? (data.progress / data.total) * 100 : 0;
+                document.getElementById('progressBar').style.width = percent + '%';
+                document.getElementById('progressText').innerText = `${Math.round(percent)}% (${data.progress} / ${data.total} asientos)`;
+
+                const logContainer = document.getElementById('logContainer');
+                logContainer.innerHTML = data.logs.join('<br>');
+                logContainer.scrollTop = logContainer.scrollHeight;
+
+                if (!data.is_running && data.progress === data.total && data.total > 0) {
+                    clearInterval(interval);
+                    document.getElementById('btnStartBot').disabled = false;
+                    alert('Carga finalizada con éxito');
+                }
+
+                if (!data.is_running && data.progress < data.total && data.total > 0) {
+                    clearInterval(interval);
+                    document.getElementById('btnStartBot').disabled = false;
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>

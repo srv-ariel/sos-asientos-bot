@@ -1,0 +1,114 @@
+:root {
+    --pastel-blue: #E3F2FD;
+    --pastel-green: #E8F5E9;
+    --pastel-red: #FFEBEE;
+    --pastel-yellow: #FFFDE7;
+    --pastel-purple: #F3E5F5;
+    --primary-blue: #90CAF9;
+    --primary-green: #A5D6A7;
+    --primary-red: #EF9A9A;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #444;
+}
+
+.main-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.welcome-section h1 {
+    color: #5C6BC0;
+    font-weight: 700;
+}
+
+.card-pastel {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.2s;
+}
+
+.card-pastel-blue { background-color: var(--pastel-blue); }
+.card-pastel-green { background-color: var(--pastel-green); }
+.card-pastel-red { background-color: var(--pastel-red); }
+
+.btn-pastel {
+    border-radius: 10px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 600;
+    transition: all 0.3s;
+    border: none;
+}
+
+.btn-pastel-primary {
+    background-color: var(--primary-blue);
+    color: white;
+}
+
+.btn-pastel-primary:hover {
+    background-color: #64B5F6;
+    transform: translateY(-2px);
+}
+
+.btn-pastel-success {
+    background-color: var(--primary-green);
+    color: white;
+}
+
+.btn-pastel-success:hover {
+    background-color: #81C784;
+    transform: translateY(-2px);
+}
+
+.btn-pastel-success:disabled {
+    background-color: #CFD8DC;
+}
+
+.progress {
+    height: 1.5rem;
+    border-radius: 1rem;
+    background-color: #ECEFF1;
+    margin-top: 1rem;
+}
+
+.progress-bar {
+    background-color: var(--primary-green);
+}
+
+.log-container {
+    background-color: #263238;
+    color: #CFD8DC;
+    padding: 1rem;
+    border-radius: 10px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.error-list {
+    color: #D32F2F;
+    font-size: 0.9rem;
+}
+
+.template-link {
+    color: #5C6BC0;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.template-link:hover {
+    text-decoration: underline;
+}
